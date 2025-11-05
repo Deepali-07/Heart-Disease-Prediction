@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Prediction Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Prediction Dashboard</h1>
+      <canvas id="historyChart" width="400" height="150"></canvas>
+      <h2>Recent Predictions</h2>
+      <table>
+        <thead>
+          <tr><th>Time (UTC)</th><th>Prediction</th><th>Probability</th><th>Inputs</th></tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+            <tr>
+              <td>{{ r.timestamp }}</td>
+              <td>{% if r.prediction == 1 %}High{% else %}Low{% endif %}</td>
+              <td>{{ r.probability }}</td>
+              <td>
+                {% for k,v in r.inputs.items() %}
+                  {{k}}:{{v}} {% if not loop.last %}, {% endif %}
+                {% endfor %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <a href="/">Go Back</a>
+    </div>
+
+    <script>
+      // Prepare chart data from records embedded into page via templating
+      const records = {{ records | tojson }};
+      const labels = records.map(r => new Date(r.timestamp).toLocaleString());
+      const data = records.map(r => r.prediction);
+
+      const ctx = document.getElementById('historyChart').getContext('2d');
+      const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels.reverse(),
+          datasets: [{
+            label: 'Prediction (0 = Low, 1 = High)',
+            data: data.reverse(),
+            fill: false,
+            tension: 0.1
+          }]
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content = "width=device-width, initial-scale=1">
+        <title>Prediction Result</title>
+        <link rel = "stylesheet" href = "/static/style.css">
+    </head>
+    <body>
+        <div class = "card">
+            <h1>Prediction Result</h1>
+            <p class = "Result">{{prediction_text}}</p>
+            {% if probablity %}
+            <p>Confidence: {{probablity * 100}} | round(2) }}%</p>
+            {% endif %}
+            <a href = "/">Try Again</a>
+            <a href = "/dashboard" style = "margin-left:1rem;">Dashboard</a>
+        </div>
+    </body>
+</html>
